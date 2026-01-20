@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AGE Admin Panel</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #e2e8f0;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .page {
+        display: none;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .auth-container {
+        max-width: 400px;
+        margin: 60px auto;
+      }
+
+      header {
+        margin-bottom: 40px;
+      }
+
+      h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      h2 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #e2e8f0;
+      }
+
+      .subtitle {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(59, 130, 246, 0.3);
+      }
+
+      .btn-secondary {
+        background: #334155;
+        color: #e2e8f0;
+      }
+
+      .btn-secondary:hover {
+        background: #475569;
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid #dc2626;
+      }
+
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.3);
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+
+      input[type='text'],
+      input[type='email'],
+      input[type='password'],
+      input[type='number'] {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.8);
+        color: #e2e8f0;
+        font-size: 14px;
+        transition: border 0.2s ease;
+      }
+
+      input[type='text']:focus,
+      input[type='email']:focus,
+      input[type='password']:focus,
+      input[type='number']:focus {
+        outline: none;
+        border-color: #06b6d4;
+        background: rgba(15, 23, 42, 0.95);
+      }
+
+      .form-card {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 32px;
+        backdrop-filter: blur(10px);
+      }
+
+      .form-footer {
+        margin-top: 16px;
+        text-align: center;
+        font-size: 14px;
+        color: #94a3b8;
+      }
+
+      .form-footer a {
+        color: #06b6d4;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .form-footer a:hover {
+        text-decoration: underline;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+      }
+
+      .stat-label {
+        color: #94a3b8;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+      }
+
+      .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #06b6d4;
+      }
+
+      .table-wrapper {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+      }
+
+      .table-header {
+        display: grid;
+        grid-template-columns: 1.5fr 1.2fr 1fr 1.2fr 1fr 1.2fr;
+        gap: 16px;
+        padding: 16px;
+        background: rgba(30, 41, 59, 0.5);
+        border-bottom: 1px solid #334155;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #94a3b8;
+      }
+
+      .users-list {
+        max-height: 600px;
+        overflow-y: auto;
+      }
+
+      .user-row {
+        display: grid;
+        grid-template-columns: 1.5fr 1.2fr 1fr 1.2fr 1fr 1.2fr;
+        gap: 16px;
+        padding: 16px;
+        border-bottom: 1px solid #1e293b;
+        align-items: center;
+        transition: background 0.2s ease;
+      }
+
+      .user-row:hover {
+        background: rgba(51, 65, 85, 0.3);
+      }
+
+      .user-name {
+        font-weight: 500;
+        color: #f1f5f9;
+      }
+
+      .user-username {
+        color: #64748b;
+        font-size: 14px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-claimed {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+      }
+
+      .badge-pending {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+      }
+
+      .reward-value {
+        color: #06b6d4;
+        font-weight: 600;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #64748b;
+      }
+
+      .loader {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #334155;
+        border-radius: 50%;
+        border-top-color: #06b6d4;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid #dc2626;
+        color: #fca5a5;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+
+      .success {
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid #22c55e;
+        color: #86efac;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 32px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        backdrop-filter: blur(10px);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .modal-close {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 24px;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .modal-close:hover {
+        color: #e2e8f0;
+      }
+
+      .admin-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: auto;
+      }
+
+      .admin-name {
+        font-size: 14px;
+        color: #e2e8f0;
+      }
+
+      @media (max-width: 768px) {
+        .table-header,
+        .user-row {
+          grid-template-columns: 1fr;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .controls {
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .admin-info {
+          flex-direction: column;
+          margin-top: 16px;
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+      <div class="auth-container">
+        <div class="form-card">
+          <h2>Admin Login</h2>
+          <p class="subtitle">Sign in to manage AGE airdrop distribution</p>
+
+          <div id="loginError"></div>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" required placeholder="admin@example.com" />
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" required placeholder="Enter your password" />
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%">Sign In</button>
+          </form>
+
+          <div class="form-footer">
+            Don't have an account? <a onclick="switchToSignup()">Create one</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signup Page -->
+    <div id="signupPage" class="page">
+      <div class="auth-container">
+        <div class="form-card">
+          <h2>Create Admin Account</h2>
+          <p class="subtitle">Set up your admin profile</p>
+
+          <div id="signupError"></div>
+
+          <form id="signupForm">
+            <div class="form-group">
+              <label for="signupName">Full Name</label>
+              <input type="text" id="signupName" required placeholder="John Doe" />
+            </div>
+
+            <div class="form-group">
+              <label for="signupEmail">Email</label>
+              <input type="email" id="signupEmail" required placeholder="admin@example.com" />
+            </div>
+
+            <div class="form-group">
+              <label for="signupPassword">Password</label>
+              <input type="password" id="signupPassword" required placeholder="Create a strong password" />
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%">Create Account</button>
+          </form>
+
+          <div class="form-footer">
+            Already have an account? <a onclick="switchToLogin()">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+      <div class="container">
+        <header>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div>
+              <h1>AGE Admin Panel</h1>
+              <p class="subtitle">Airdrop Distribution Management</p>
+            </div>
+            <div class="admin-info">
+              <div class="admin-name" id="adminName">Admin</div>
+              <button class="btn-secondary btn-sm" id="logoutBtn">Log Out</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="error"></div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value" id="totalUsers">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Rewards</div>
+            <div class="stat-value" id="totalRewards">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Claimed</div>
+            <div class="stat-value" id="totalClaimed">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="totalPending">-</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div>
+            <button class="btn-primary" id="exportBtn">
+              <span>⬇</span> Export CSV
+            </button>
+            <button class="btn-secondary" id="refreshBtn">
+              <span>🔄</span> Refresh
+            </button>
+            <button class="btn-primary" id="addUserBtn">
+              <span>➕</span> Add User
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <div class="table-header">
+            <div>Name</div>
+            <div>Username</div>
+            <div>Invites</div>
+            <div>Reward (AGE)</div>
+            <div>Status</div>
+            <div>Actions</div>
+          </div>
+          <div class="users-list" id="usersList">
+            <div class="empty-state">
+              <div class="loader"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Edit User</h2>
+          <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+
+        <form id="editForm">
+          <input type="hidden" id="editUserId" />
+
+          <div class="form-group">
+            <label for="editName">Name</label>
+            <input type="text" id="editName" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editUsername">Username</label>
+            <input type="text" id="editUsername" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editInvites">Invites</label>
+            <input type="number" id="editInvites" min="0" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editReward">Reward (AGE)</label>
+            <input type="number" id="editReward" min="0" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editClaimed">Claimed</label>
+            <select id="editClaimed" style="width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 6px; background: rgba(15, 23, 42, 0.8); color: #e2e8f0;">
+              <option value="false">Pending</option>
+              <option value="true">Claimed</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Add New User</h2>
+          <button class="modal-close" onclick="closeAddModal()">&times;</button>
+        </div>
+
+        <form id="addForm">
+          <div class="form-group">
+            <label for="addName">Name</label>
+            <input type="text" id="addName" required />
+          </div>
+
+          <div class="form-group">
+            <label for="addUsername">Username</label>
+            <input type="text" id="addUsername" required />
+          </div>
+
+          <div class="form-group">
+            <label for="addInvites">Invites</label>
+            <input type="number" id="addInvites" min="0" required value="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="addReward">Reward (AGE)</label>
+            <input type="number" id="addReward" min="0" required value="0" />
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%">Add User</button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
